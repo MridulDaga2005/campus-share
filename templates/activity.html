@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}My Activity | Campus Share{% endblock %}
+
+{% macro loan_status(loan, today) %}
+    {% if loan["status"] == "collected" and loan["due_date"] < today %}
+        <span class="availability availability-overdue">Overdue</span>
+    {% else %}
+        <span class="availability">{{ loan["status"] | capitalize }}</span>
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+    <header class="catalog-heading">
+        <h1>My Activity</h1>
+        <p>Track your requests, pickups, and returns.</p>
+    </header>
+
+    {% for message in get_flashed_messages() %}
+        <p class="notice" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <div class="actions">
+        <a class="button button-secondary" href="#borrowing">Borrowing</a>
+        <a class="button button-secondary" href="#lending">Lending</a>
+    </div>
+
+    <section aria-labelledby="borrowing">
+        <h2 id="borrowing">Borrowing</h2>
+
+        <div class="item-grid">
+            {% for loan in borrowing %}
+                <article class="card item-card">
+                    <div class="item-meta">
+                        <span>From {{ loan["owner_name"] }}</span>
+                        {{ loan_status(loan, today) }}
+                    </div>
+
+                    <h3>{{ loan["title"] }}</h3>
+                    <p>
+                        Return by
+                        <time datetime="{{ loan['due_date'] }}">{{ loan["due_date"] }}</time>
+                    </p>
+
+                    {% if loan["status"] == "approved" %}
+                        <p>Pickup at {{ loan["pickup_location"] }}</p>
+
+                        {% if loan["pickup_code"] %}
+                            <div class="notice">
+                                <p>Pickup code <strong>{{ loan["pickup_code"] }}</strong></p>
+                                <p class="hint">Show this to the lender when you collect the item.</p>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </article>
+            {% else %}
+                <p>
+                    You haven’t requested any items yet.
+                    <a href="{{ url_for('browse_items') }}">Browse items</a>
+                </p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section aria-labelledby="lending">
+        <h2 id="lending">Lending</h2>
+
+        <div class="item-grid">
+            {% for loan in lending %}
+                <article class="card item-card">
+                    <div class="item-meta">
+                        <span>Requested by {{ loan["borrower_name"] }}</span>
+                        {{ loan_status(loan, today) }}
+                    </div>
+
+                    <h3>{{ loan["title"] }}</h3>
+                    <p>
+                        Return by
+                        <time datetime="{{ loan['due_date'] }}">{{ loan["due_date"] }}</time>
+                    </p>
+
+                    {% if loan["status"] == "pending" %}
+                        <form class="actions" method="post">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            {% if loan["due_date"] >= today %}
+                                <button class="button" type="submit"
+                                        formaction="{{ url_for('decide_request', request_id=loan['id'], decision='approve') }}">
+                                    Approve
+                                </button>
+                            {% else %}
+                                <p>The requested return date has passed.</p>
+                            {% endif %}
+
+                            <button class="button button-secondary" type="submit"
+                                    formaction="{{ url_for('decide_request', request_id=loan['id'], decision='decline') }}">
+                                Decline
+                            </button>
+                        </form>
+
+                    {% elif loan["status"] == "approved" %}
+                        <p>Pickup at {{ loan["pickup_location"] }}</p>
+
+                        <form class="account-form" method="post"
+                              action="{{ url_for('confirm_pickup', request_id=loan['id']) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div class="field">
+                                <label for="pickup-code-{{ loan['id'] }}">Borrower’s pickup code</label>
+                                <input id="pickup-code-{{ loan['id'] }}" name="pickup_code"
+                                       type="text" inputmode="numeric" pattern="[0-9]{6}"
+                                       minlength="6" maxlength="6" required>
+                            </div>
+
+                            <button class="button" type="submit">Confirm pickup</button>
+                        </form>
+
+                    {% elif loan["status"] == "collected" %}
+                        <form class="actions" method="post"
+                              action="{{ url_for('confirm_return', request_id=loan['id']) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="button" type="submit">Confirm return</button>
+                        </form>
+                    {% endif %}
+                </article>
+            {% else %}
+                <p>No one has requested your items yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

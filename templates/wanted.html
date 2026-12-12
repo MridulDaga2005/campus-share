@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Wanted board | Campus Share{% endblock %}
+
+{% block content %}
+    <header class="catalog-heading">
+        <h1>Wanted board</h1>
+        <p>Post what you need or see what another student is looking for.</p>
+    </header>
+
+    {% for message in get_flashed_messages() %}
+        <p class="notice" role="status">{{ message }}</p>
+    {% endfor %}
+
+    {% if session.get("user_id") %}
+        <form class="card catalog-filters" method="post" action="{{ url_for('create_wanted_post') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="field">
+                <label for="wanted-title">What do you need?</label>
+                <input id="wanted-title" name="title" minlength="2" maxlength="80"
+                       value="{{ request.args.get('q', '')[:80] }}"
+                       placeholder="USB microphone" required>
+            </div>
+
+            <div class="field">
+                <label for="wanted-category">Category</label>
+                <select id="wanted-category" name="category" required>
+                    <option value="">Choose a category</option>
+                    {% for option in categories %}
+                        <option value="{{ option }}"
+                                {% if option == request.args.get('category') %}selected{% endif %}>
+                            {{ option }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="needed-by">Needed by</label>
+                <input id="needed-by" name="needed_by" type="date" min="{{ today }}" required>
+            </div>
+
+            <button class="button" type="submit">Post request</button>
+        </form>
+    {% else %}
+        <div class="actions">
+            <a class="button" href="{{ url_for('login') }}">Log in to post a request</a>
+        </div>
+    {% endif %}
+
+    {% if posts %}
+        <div class="item-grid">
+            {% for post in posts %}
+                <article class="card item-card">
+                    <div class="item-meta">
+                        <span>{{ post["category"] }}</span>
+                        <span>Needed by <time datetime="{{ post['needed_by'] }}">{{ post["needed_by"] }}</time></span>
+                    </div>
+                    <h2>{{ post["title"] }}</h2>
+
+                    {% if post["posted_by"] == session.get("user_id") %}
+                        <p>Posted by you</p>
+                        {% set suggestions = matches.get(post["id"], []) %}
+                        <div class="notice">
+                            <strong>Possible matches</strong>
+                            {% if suggestions %}
+                                <ul>
+                                    {% for item in suggestions %}
+                                        <li>
+                                            <a href="{{ url_for('browse_items', item=item['id']) }}">
+                                                {{ item["title"] }}
+                                            </a>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p>No available matches yet. Check back after students add listings.</p>
+                            {% endif %}
+                        </div>
+                        <form class="actions" method="post"
+                              action="{{ url_for('close_wanted_post', post_id=post['id']) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="button button-secondary" type="submit">Close post</button>
+                        </form>
+                    {% else %}
+                        <p>Posted by {{ post["poster_name"] }}</p>
+                        {% if session.get("user_id") %}
+                            <a href="{{ url_for('new_item') }}">Have this item? List it</a>
+                        {% endif %}
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <section class="card empty-state">
+            <h2>No open wanted posts</h2>
+            <p>Looking for something? Post the item and the date you need it.</p>
+        </section>
+    {% endif %}
+{% endblock %}

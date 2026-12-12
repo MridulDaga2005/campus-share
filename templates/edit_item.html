@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Edit listing | Campus Share{% endblock %}
+
+{% block content %}
+    <section class="card listing-form" aria-labelledby="edit-heading">
+        <a href="{{ url_for('browse_items', item=item_id) }}">Back to listing</a>
+        <h1 id="edit-heading">Edit listing</h1>
+
+        {% if error %}
+            <p class="notice" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form class="account-form" method="post"
+              action="{{ url_for('edit_item', item_id=item_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="field">
+                <label for="title">Item name</label>
+                <input id="title" name="title" maxlength="80"
+                       value="{{ title }}" required>
+            </div>
+
+            <div class="field">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="5"
+                          maxlength="500" required>{{ description }}</textarea>
+            </div>
+
+            <div class="actions">
+                <button class="button" type="submit">Save changes</button>
+                <a class="button button-secondary"
+                   href="{{ url_for('browse_items', item=item_id) }}">Cancel</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

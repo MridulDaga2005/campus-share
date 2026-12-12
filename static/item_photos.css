@@ -1,0 +1,25 @@
+.item-photo {
+    display: block;
+    width: 100%;
+    height: clamp(10rem, 22vw, 14rem);
+    border-radius: 0.75rem;
+    background: var(--background);
+    object-fit: contain;
+    margin-bottom: 0.2rem;
+}
+
+.photo-field input[type="file"] {
+    border-style: dashed;
+    background: var(--background);
+}
+
+.photo-field input::file-selector-button {
+    margin-inline-end: 0.75rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    background: var(--surface);
+    color: var(--green);
+    font: inherit;
+    cursor: pointer;
+}

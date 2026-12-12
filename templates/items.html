@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Browse items | Campus Share{% endblock %}
+
+{% block content %}
+    <header class="catalog-heading">
+        <h1>Browse items</h1>
+        <p>Find something you can borrow from another student.</p>
+    </header>
+
+    {% for message in get_flashed_messages() %}
+        <p class="notice" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <form class="card catalog-filters" method="get"
+          action="{{ url_for('browse_items') }}">
+        <div class="field">
+            <label for="q">Search items</label>
+            <input id="q" name="q" type="search" value="{{ query }}"
+                   placeholder="Try calculator or racket">
+        </div>
+
+        <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="">All categories</option>
+                {% for option in categories %}
+                    <option value="{{ option }}" {% if option == category %}selected{% endif %}>
+                        {{ option }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button class="button" type="submit">Search</button>
+
+        {% if query or category or item_id is not none %}
+            <a class="button button-secondary" href="{{ url_for('browse_items') }}">
+                Show all items
+            </a>
+        {% endif %}
+    </form>
+
+    {% if items %}
+        <div class="item-grid">
+            {% for item in items %}
+                <article class="card item-card">
+                    {% if item["has_photo"] %}
+                        <img class="item-photo"
+                             src="{{ url_for('item_photo', item_id=item['id']) }}"
+                             alt="{{ item['title'] }}"
+                             loading="lazy" decoding="async">
+                    {% endif %}
+
+                    <div class="item-meta">
+                        <span>{{ item["category"] }}</span>
+                        <span class="availability">{{ item["availability"] }}</span>
+                    </div>
+
+                    <h2>{{ item["title"] }}</h2>
+                    <p>{{ item["description"] }}</p>
+
+                    <dl class="item-details">
+                        <div>
+                            <dt>Listed by</dt>
+                            <dd>
+                                {% if item["owner_id"] == session.get("user_id") %}
+                                    You
+                                {% else %}
+                                    {{ item["owner_name"] }}
+                                {% endif %}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>Pickup</dt>
+                            <dd>{{ item["pickup_location"] }}</dd>
+                        </div>
+                    </dl>
+
+                    {% if item["owner_id"] == session.get("user_id") %}
+                        <div class="actions">
+                            <a class="button button-secondary"
+                               href="{{ url_for('edit_item', item_id=item['id']) }}">
+                                Edit listing
+                            </a>
+                        </div>
+                    {% endif %}
+
+                    {% if item["availability"] == "Available" %}
+                        {% if not session.get("user_id") %}
+                            <a href="{{ url_for('login') }}">Log in to request</a>
+                        {% elif item["owner_id"] != session.get("user_id") %}
+                            <form class="account-form" method="post"
+                                  action="{{ url_for('request_borrow', item_id=item['id']) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <div class="field">
+                                    <label for="due-date-{{ item['id'] }}">Return by</label>
+                                    <input id="due-date-{{ item['id'] }}" name="due_date"
+                                           type="date" min="{{ today }}" required>
+                                </div>
+
+                                <button class="button" type="submit">Request to borrow</button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <section class="card empty-state">
+            {% if query or category or item_id is not none %}
+                <h2>No matching items</h2>
+                <p>Let other students know what you’re looking for.</p>
+            {% else %}
+                <h2>No items listed yet</h2>
+                <p>Ask for something you need or add the first listing.</p>
+            {% endif %}
+
+            <div class="actions">
+                <a class="button"
+                   href="{{ url_for('wanted_board', q=query, category=category) }}">
+                    Post what you need
+                </a>
+
+                {% if not query and not category and item_id is none %}
+                    <a class="button button-secondary" href="{{ url_for('new_item') }}">
+                        List an item
+                    </a>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

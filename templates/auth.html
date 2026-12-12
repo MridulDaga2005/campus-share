@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% set heading = "Create an account" if registering else "Log in" %}
+
+{% block title %}{{ heading }} | Campus Share{% endblock %}
+
+{% block content %}
+    <section class="card auth-card" aria-labelledby="auth-heading">
+        <h1 id="auth-heading">{{ heading }}</h1>
+
+        {% for message in get_flashed_messages() %}
+            <p class="notice" role="status">{{ message }}</p>
+        {% endfor %}
+
+        <form class="account-form" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            {% if registering %}
+                <div class="field">
+                    <label for="name">Name</label>
+                    <input id="name" name="name" autocomplete="name" required>
+                </div>
+            {% endif %}
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password"
+                       autocomplete="{{ 'new-password' if registering else 'current-password' }}"
+                       {% if registering %}minlength="8" aria-describedby="password-hint"{% endif %}
+                       required>
+                {% if registering %}
+                    <small class="hint" id="password-hint">Use at least 8 characters.</small>
+                {% endif %}
+            </div>
+
+            <button class="button" type="submit">{{ heading }}</button>
+        </form>
+
+        {% if registering %}
+            <p class="form-switch">Already have an account?
+                <a href="{{ url_for('login') }}">Log in</a>
+            </p>
+        {% else %}
+            <p class="form-switch">New to Campus Share?
+                <a href="{{ url_for('register') }}">Create an account</a>
+            </p>
+        {% endif %}
+    </section>
+{% endblock %}

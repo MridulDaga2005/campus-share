@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}List an item | Campus Share{% endblock %}
+
+{% block content %}
+    <section class="card listing-form" aria-labelledby="listing-heading">
+        <a href="{{ url_for('browse_items') }}">Back to browse</a>
+        <h1 id="listing-heading">List an item</h1>
+
+        {% if error %}
+            <p class="notice" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form class="account-form" method="post" action="{{ url_for('new_item') }}"
+              enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="field">
+                <label for="title">Item name</label>
+                <input id="title" name="title" maxlength="80" placeholder="Casio scientific calculator"
+                       value="{{ form.get('title', '') }}" required>
+            </div>
+
+            <div class="field">
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                    <option value="">Choose a category</option>
+                    {% for option in categories %}
+                        <option value="{{ option }}" {% if option == form.get('category') %}selected{% endif %}>
+                            {{ option }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="4" maxlength="500"
+                          placeholder="Include the condition and what comes with it."
+                          required>{{ form.get('description', '') }}</textarea>
+            </div>
+
+            <div class="field">
+                <label for="pickup-location">Pickup location</label>
+                <input id="pickup-location" name="pickup_location" maxlength="100"
+                       placeholder="Main library entrance"
+                       value="{{ form.get('pickup_location', '') }}" required>
+                <small class="hint">Choose a public meeting point on campus.</small>
+            </div>
+
+            <div class="field photo-field">
+                <label for="item-photo">Item photo <span class="hint">(optional)</span></label>
+                <input id="item-photo" name="photo" type="file"
+                       accept="image/jpeg,image/png,image/webp"
+                       aria-describedby="photo-hint">
+                <small class="hint" id="photo-hint">
+                    One JPG, PNG, or WebP image, up to 5 MB and 24 megapixels.
+                </small>
+            </div>
+
+            <button class="button" type="submit">Publish listing</button>
+        </form>
+    </section>
+{% endblock %}

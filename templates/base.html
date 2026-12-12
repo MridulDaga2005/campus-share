@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Campus Share{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='item_photos.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="shell site-nav" aria-label="Main navigation">
+            <a class="brand" href="{{ url_for('home') }}">Campus Share</a>
+
+            <div class="nav-actions">
+                <a class="button button-secondary" href="{{ url_for('browse_items') }}">
+                    Browse items
+                </a>
+                <a class="button button-secondary" href="{{ url_for('wanted_board') }}">
+                    Wanted board
+                </a>
+
+                {% if session.get("user_id") %}
+                    <a class="button button-secondary" href="{{ url_for('activity') }}">
+                        My Activity
+                    </a>
+                    <a class="button" href="{{ url_for('new_item') }}">List an item</a>
+                    <form method="post" action="{{ url_for('logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="button button-secondary" type="submit">Log out</button>
+                    </form>
+                {% else %}
+                    <a class="button button-secondary" href="{{ url_for('login') }}">Log in</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell site-main">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

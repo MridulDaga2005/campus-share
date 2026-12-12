@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <section class="hero" aria-labelledby="home-heading">
+        <div>
+            {% if user %}
+                <h1 id="home-heading">Welcome, {{ user["name"] }}.</h1>
+                <p class="lead">Find what you need for a class, project, or game.
+                    Share things you have available with other students.</p>
+            {% else %}
+                <h1 id="home-heading">Borrow what you need on campus.</h1>
+                <p class="lead">Borrow a calculator for an exam, a racket for a game,
+                    or an adapter for a presentation. Lend your own items when
+                    you’re happy to share.</p>
+
+                <div class="actions">
+                    <a class="button" href="{{ url_for('register') }}">Create an account</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <aside class="card hero-card" aria-labelledby="examples-heading">
+            <h2 id="examples-heading">What you can share</h2>
+            <ul class="examples">
+                <li>Calculators</li>
+                <li>Textbooks</li>
+                <li>Sports gear</li>
+                <li>Adapters</li>
+                <li>Tools</li>
+            </ul>
+        </aside>
+    </section>
+{% endblock %}
